@@ -1,0 +1,254 @@
+package com.example.matchsarap;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.cardview.widget.CardView;
+
+import java.util.Locale;
+
+public class MainActivity4 extends AppCompatActivity {
+
+    private TextView tvScore, tvTimer;
+    private int score = 0;
+    private int secondsElapsed = 0;
+    private final Handler timerHandler = new Handler(Looper.getMainLooper());
+    private boolean timerRunning = false;
+
+    private CardView firstCard = null;
+    private int firstCardIndex = -1;
+    private boolean canFlip = true;
+
+    private final int[][] allPairs = {
+            {R.drawable.bagoong,      R.drawable.karekare},
+            {R.drawable.bibingka,     R.drawable.putobumbong},
+            {R.drawable.fries,        R.drawable.sundae},
+            {R.drawable.dinuguan,     R.drawable.puto},
+            {R.drawable.champorado,   R.drawable.tuyo},
+            {R.drawable.kape,         R.drawable.pandesal},
+            {R.drawable.lechon,       R.drawable.mangtomas},
+            {R.drawable.lumpia,       R.drawable.suka},
+            {R.drawable.kutsinta,     R.drawable.yema},
+            {R.drawable.pancit,       R.drawable.calamansi},
+            {R.drawable.itlognamaalat,R.drawable.kamatis},
+            {R.drawable.inasal,       R.drawable.chickenoil},
+            {R.drawable.fishball,     R.drawable.manongsauce},
+            {R.drawable.sisig,        R.drawable.beer},
+            {R.drawable.biko,         R.drawable.latik}
+    };
+
+    private static final int NUM_PAIRS = 6;
+    private static final int NUM_CARDS = NUM_PAIRS * 2;
+
+    private final int[] cardImageRes = new int[NUM_CARDS];
+    private final int[] pairIds = new int[NUM_CARDS];
+    private final boolean[] cardFlipped = new boolean[NUM_CARDS];
+    private final boolean[] cardMatched = new boolean[NUM_CARDS];
+
+    private CardView[] cards;
+    private ImageView[] images;
+
+    private final Runnable timerRunnable = new Runnable() {
+        @Override
+        public void run() {
+            secondsElapsed++;
+            int minutes = secondsElapsed / 60;
+            int seconds = secondsElapsed % 60;
+            // Fix 1: added Locale.getDefault()
+            tvTimer.setText(String.format(Locale.getDefault(), "%d:%02d", minutes, seconds));
+            timerHandler.postDelayed(this, 1000);
+        }
+    };
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main4);
+
+        tvScore = findViewById(R.id.tv_score);
+        tvTimer = findViewById(R.id.tv_timer);
+
+        cards = new CardView[]{
+                findViewById(R.id.card_1),
+                findViewById(R.id.card_2),
+                findViewById(R.id.card_3),
+                findViewById(R.id.card_4),
+                findViewById(R.id.card_5),
+                findViewById(R.id.card_6),
+                findViewById(R.id.card_7),
+                findViewById(R.id.card_8),
+                findViewById(R.id.card_9),
+                findViewById(R.id.card_10),
+                findViewById(R.id.card_11),
+                findViewById(R.id.card_12)
+        };
+
+        images = new ImageView[]{
+                findViewById(R.id.img_1),
+                findViewById(R.id.img_2),
+                findViewById(R.id.img_3),
+                findViewById(R.id.img_4),
+                findViewById(R.id.img_5),
+                findViewById(R.id.img_6),
+                findViewById(R.id.img_7),
+                findViewById(R.id.img_8),
+                findViewById(R.id.img_9),
+                findViewById(R.id.img_10),
+                findViewById(R.id.img_11),
+                findViewById(R.id.img_12)
+        };
+
+        shuffleAndAssign();
+
+        for (int i = 0; i < cards.length; i++) {
+            final int index = i;
+            cards[i].setOnClickListener(v -> onCardClicked(index));
+        }
+
+        findViewById(R.id.btn_quit).setOnClickListener(v -> {
+            timerHandler.removeCallbacks(timerRunnable);
+            Intent intent = new Intent(MainActivity4.this, MainActivity2.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
+            startActivity(intent);
+            finish();
+        });
+    }
+
+    private void shuffleAndAssign() {
+        java.util.List<int[]> pairPool = new java.util.ArrayList<>(java.util.Arrays.asList(allPairs));
+        java.util.Collections.shuffle(pairPool);
+
+        java.util.List<int[]> deck = new java.util.ArrayList<>();
+        for (int p = 0; p < NUM_PAIRS; p++) {
+            deck.add(new int[]{pairPool.get(p)[0], p});
+            deck.add(new int[]{pairPool.get(p)[1], p});
+        }
+
+        java.util.Collections.shuffle(deck);
+
+        for (int i = 0; i < NUM_CARDS; i++) {
+            cardImageRes[i] = deck.get(i)[0];
+            pairIds[i] = deck.get(i)[1];
+            images[i].setImageResource(cardImageRes[i]);
+            images[i].setVisibility(View.GONE);
+        }
+    }
+
+    private void onCardClicked(int index) {
+        if (!canFlip) return;
+        if (cardFlipped[index] || cardMatched[index]) return;
+
+        if (!timerRunning) {
+            timerRunning = true;
+            timerHandler.postDelayed(timerRunnable, 1000);
+        }
+
+        cardFlipped[index] = true;
+        cards[index].setCardBackgroundColor(0xFFFFFFFF);
+        images[index].setVisibility(View.VISIBLE);
+
+        if (firstCard == null) {
+            firstCard = cards[index];
+            firstCardIndex = index;
+        } else {
+            canFlip = false;
+            final int secondIndex = index;
+            final int savedFirst = firstCardIndex;
+
+            if (pairIds[savedFirst] == pairIds[secondIndex]) {
+                timerHandler.postDelayed(() -> {
+                    cardMatched[savedFirst] = true;
+                    cardMatched[secondIndex] = true;
+                    cards[savedFirst].setVisibility(View.INVISIBLE);
+                    cards[secondIndex].setVisibility(View.INVISIBLE);
+                    score += 100;
+                    tvScore.setText(String.valueOf(score));
+                    firstCard = null;
+                    firstCardIndex = -1;
+                    canFlip = true;
+                    checkWin();
+                }, 600);
+            } else {
+                timerHandler.postDelayed(() -> {
+                    cardFlipped[savedFirst] = false;
+                    cardFlipped[secondIndex] = false;
+                    cards[savedFirst].setCardBackgroundColor(0xFF78CBE4);
+                    cards[secondIndex].setCardBackgroundColor(0xFF78CBE4);
+                    images[savedFirst].setVisibility(View.GONE);
+                    images[secondIndex].setVisibility(View.GONE);
+                    firstCard = null;
+                    firstCardIndex = -1;
+                    canFlip = true;
+                }, 800);
+            }
+        }
+    }
+
+    private void checkWin() {
+        for (boolean matched : cardMatched) {
+            if (!matched) return;
+        }
+        timerHandler.removeCallbacks(timerRunnable);
+        showWinDialog();
+    }
+
+    private void showWinDialog() {
+        int minutes = secondsElapsed / 60;
+        int seconds = secondsElapsed % 60;
+        // Fix 2: added Locale.getDefault()
+        String timeFormatted = String.format(Locale.getDefault(), "%d:%02d", minutes, seconds);
+
+        LayoutInflater inflater = LayoutInflater.from(this);
+        View dialogView = inflater.inflate(R.layout.dialog_win, null);
+
+        TextView tvDialogScore = dialogView.findViewById(R.id.tv_dialog_score);
+        TextView tvDialogTime = dialogView.findViewById(R.id.tv_dialog_time);
+        Button btnRestart = dialogView.findViewById(R.id.btn_restart);
+        Button btnBack = dialogView.findViewById(R.id.btn_back);
+
+        tvDialogScore.setText(String.valueOf(score));
+        tvDialogTime.setText(timeFormatted);
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setView(dialogView);
+        builder.setCancelable(false);
+        AlertDialog dialog = builder.create();
+
+        // Fix 3: null-check before setting background
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        }
+
+        btnRestart.setOnClickListener(v -> {
+            dialog.dismiss();
+            Intent intent = getIntent();
+            finish();
+            startActivity(intent);
+        });
+
+        btnBack.setOnClickListener(v -> {
+            dialog.dismiss();
+            Intent intent = new Intent(MainActivity4.this, MainActivity2.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
+            startActivity(intent);
+            finish();
+        });
+
+        dialog.show();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        timerHandler.removeCallbacks(timerRunnable);
+    }
+}
