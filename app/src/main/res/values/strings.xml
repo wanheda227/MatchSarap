@@ -58,5 +58,10 @@
     <string name="rank_4_num">4</string>
     <string name="rank_5_num">5</string>
     <string name="bg_leaderboards">Leaderboards background</string>
+    <string name="pause_game">Pause Game</string>
+    <string name="paused_icon">Paused</string>
+    <string name="game_paused">Game Paused</string>
+    <string name="btn_resume">RESUME</string>
+
 
 </resources>

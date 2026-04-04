@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="300dp"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/row_normal"
+    android:padding="28dp"
+    android:gravity="center">
+
+    <FrameLayout
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:background="@drawable/pause_btn_bg"
+        android:layout_marginBottom="16dp">
+
+        <ImageView
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_gravity="center"
+            android:src="@drawable/ic_pause"
+            app:tint="#1189AB"
+            android:contentDescription="@string/paused_icon" />
+    </FrameLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/game_paused"
+        android:textColor="#FFFFFF"
+        android:textSize="30sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="6dp" />
+
+    <Button
+        android:id="@+id/btn_resume"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:text="@string/btn_resume"
+        android:textColor="#FFFFFF"
+        android:textStyle="bold"
+        android:textSize="16sp"
+        android:letterSpacing="0.1"
+        android:backgroundTint="#78CBE4"
+        android:elevation="4dp"
+        android:drawableStart="@drawable/ic_play"
+        android:drawablePadding="8dp"
+        android:layout_marginBottom="10dp" />
+
+    <Button
+        android:id="@+id/btn_restart"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:text="@string/btn_restart"
+        android:textColor="#1189AB"
+        android:textStyle="bold"
+        android:textSize="16sp"
+        android:letterSpacing="0.1"
+        android:backgroundTint="#FFFFFF"
+        android:elevation="4dp"
+        android:layout_marginBottom="10dp" />
+
+    <Button
+        android:id="@+id/btn_quit"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:text="@string/btn_quit"
+        android:textColor="#FFFFFF"
+        android:textStyle="bold"
+        android:textSize="16sp"
+        android:letterSpacing="0.1"
+        android:backgroundTint="#CC3333"
+        android:elevation="4dp" />
+
+</LinearLayout>

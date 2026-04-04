@@ -7,6 +7,7 @@ import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -23,10 +24,13 @@ public class MainActivity6 extends AppCompatActivity {
     private int secondsElapsed = 0;
     private final Handler timerHandler = new Handler(Looper.getMainLooper());
     private boolean timerRunning = false;
+    private boolean isPaused = false;
 
     private CardView firstCard = null;
     private int firstCardIndex = -1;
     private boolean canFlip = true;
+
+    private AlertDialog pauseDialog = null;
 
     private final int[] imageRes = {
             R.drawable.bagoong,
@@ -90,10 +94,10 @@ public class MainActivity6 extends AppCompatActivity {
     private final Runnable timerRunnable = new Runnable() {
         @Override
         public void run() {
+            if (isPaused) return;
             secondsElapsed++;
             int minutes = secondsElapsed / 60;
             int seconds = secondsElapsed % 60;
-            // Fix 1: added Locale.getDefault()
             tvTimer.setText(String.format(Locale.getDefault(), "%d:%02d", minutes, seconds));
             timerHandler.postDelayed(this, 1000);
         }
@@ -180,13 +184,8 @@ public class MainActivity6 extends AppCompatActivity {
             cards[i].setOnClickListener(v -> onCardClicked(index));
         }
 
-        findViewById(R.id.btn_quit).setOnClickListener(v -> {
-            timerHandler.removeCallbacks(timerRunnable);
-            Intent intent = new Intent(MainActivity6.this, MainActivity2.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
-            startActivity(intent);
-            finish();
-        });
+        ImageButton btnPause = findViewById(R.id.btn_pause);
+        btnPause.setOnClickListener(v -> showPauseDialog());
     }
 
     private void shuffleAndAssign() {
@@ -202,7 +201,7 @@ public class MainActivity6 extends AppCompatActivity {
     }
 
     private void onCardClicked(int index) {
-        if (!canFlip) return;
+        if (isPaused || !canFlip) return;
         if (cardFlipped[index] || cardMatched[index]) return;
 
         if (!timerRunning) {
@@ -259,19 +258,70 @@ public class MainActivity6 extends AppCompatActivity {
         showWinDialog();
     }
 
+    private void showPauseDialog() {
+        isPaused = true;
+        canFlip = false;
+        timerHandler.removeCallbacks(timerRunnable);
+
+        LayoutInflater inflater = LayoutInflater.from(this);
+        View dialogView = inflater.inflate(R.layout.dialog_pause, null);
+
+        Button btnResume  = dialogView.findViewById(R.id.btn_resume);
+        Button btnRestart = dialogView.findViewById(R.id.btn_restart);
+        Button btnQuit    = dialogView.findViewById(R.id.btn_quit);
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setView(dialogView);
+        builder.setCancelable(false);
+        pauseDialog = builder.create();
+        if (pauseDialog.getWindow() != null) {
+            pauseDialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        }
+
+        btnResume.setOnClickListener(v -> {
+            pauseDialog.dismiss();
+            pauseDialog = null;
+            isPaused = false;
+            canFlip = true;
+            if (timerRunning) {
+                timerHandler.postDelayed(timerRunnable, 1000);
+            }
+        });
+
+        btnRestart.setOnClickListener(v -> {
+            pauseDialog.dismiss();
+            pauseDialog = null;
+            timerHandler.removeCallbacks(timerRunnable);
+            Intent intent = getIntent();
+            finish();
+            startActivity(intent);
+        });
+
+        btnQuit.setOnClickListener(v -> {
+            pauseDialog.dismiss();
+            pauseDialog = null;
+            timerHandler.removeCallbacks(timerRunnable);
+            Intent intent = new Intent(MainActivity6.this, MainActivity2.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
+            startActivity(intent);
+            finish();
+        });
+
+        pauseDialog.show();
+    }
+
     private void showWinDialog() {
         int minutes = secondsElapsed / 60;
         int seconds = secondsElapsed % 60;
-        // Fix 2: added Locale.getDefault()
         String timeFormatted = String.format(Locale.getDefault(), "%d:%02d", minutes, seconds);
 
         LayoutInflater inflater = LayoutInflater.from(this);
         View dialogView = inflater.inflate(R.layout.dialog_win_hard, null);
 
         TextView tvDialogScore = dialogView.findViewById(R.id.tv_dialog_score);
-        TextView tvDialogTime = dialogView.findViewById(R.id.tv_dialog_time);
-        Button btnRestart = dialogView.findViewById(R.id.btn_restart);
-        Button btnBack = dialogView.findViewById(R.id.btn_back);
+        TextView tvDialogTime  = dialogView.findViewById(R.id.tv_dialog_time);
+        Button btnRestart      = dialogView.findViewById(R.id.btn_restart);
+        Button btnBack         = dialogView.findViewById(R.id.btn_back);
 
         tvDialogScore.setText(String.valueOf(score));
         tvDialogTime.setText(timeFormatted);
@@ -280,8 +330,6 @@ public class MainActivity6 extends AppCompatActivity {
         builder.setView(dialogView);
         builder.setCancelable(false);
         AlertDialog dialog = builder.create();
-
-        // Fix 3: null-check before setting background
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
         }
@@ -302,6 +350,16 @@ public class MainActivity6 extends AppCompatActivity {
         });
 
         dialog.show();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (timerRunning && !isPaused) {
+            isPaused = true;
+            canFlip = false;
+            timerHandler.removeCallbacks(timerRunnable);
+        }
     }
 
     @Override
