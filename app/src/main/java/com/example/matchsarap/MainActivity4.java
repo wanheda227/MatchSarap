@@ -1,6 +1,7 @@
 package com.example.matchsarap;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -10,15 +11,23 @@ import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.ToggleButton;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.cardview.widget.CardView;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
 
 public class MainActivity4 extends BaseActivity {
 
+    // ===== UI ELEMENTS =====
     private TextView tvScore, tvTimer, tvLives, tvCombo;
+
+    // ===== GAME STATE =====
     private int score = 0;
     private int secondsElapsed = 0;
     private int lives = 3;
@@ -26,49 +35,53 @@ public class MainActivity4 extends BaseActivity {
     private final Handler timerHandler = new Handler(Looper.getMainLooper());
     private boolean timerRunning = false;
     private boolean isPaused = false;
-
     private CardView firstCard = null;
     private int firstCardIndex = -1;
     private boolean canFlip = true;
-
     private AlertDialog pauseDialog = null;
 
-    private final int[][] allPairs = {
-            {R.drawable.bagoong,       R.drawable.karekare},
-            {R.drawable.bibingka,      R.drawable.putobumbong},
-            {R.drawable.fries,         R.drawable.sundae},
-            {R.drawable.dinuguan,      R.drawable.puto},
-            {R.drawable.champorado,    R.drawable.tuyo},
-            {R.drawable.kape,          R.drawable.pandesal},
-            {R.drawable.lechon,        R.drawable.mangtomas},
-            {R.drawable.lumpia,        R.drawable.suka},
-            {R.drawable.kutsinta,      R.drawable.yema},
-            {R.drawable.pancit,        R.drawable.calamansi},
-            {R.drawable.itlognamaalat, R.drawable.kamatis},
-            {R.drawable.inasal,        R.drawable.chickenoil},
-            {R.drawable.fishball,      R.drawable.manongsauce},
-            {R.drawable.sisig,         R.drawable.beer},
-            {R.drawable.biko,          R.drawable.latik}
-    };
+    // ===== MUSIC SYSTEM - USES GLOBAL MUSIC_MANAGER =====
+    private SharedPreferences prefs;
+    private boolean isMusicOn = true;
 
+    // ===== CARDS =====
     private static final int NUM_PAIRS = 6;
     private static final int NUM_CARDS = NUM_PAIRS * 2;
 
+    private final int[][] allPairs = {
+            {R.drawable.bagoong, R.drawable.karekare},
+            {R.drawable.bibingka, R.drawable.putobumbong},
+            {R.drawable.fries, R.drawable.sundae},
+            {R.drawable.dinuguan, R.drawable.puto},
+            {R.drawable.champorado, R.drawable.tuyo},
+            {R.drawable.kape, R.drawable.pandesal},
+            {R.drawable.lechon, R.drawable.mangtomas},
+            {R.drawable.lumpia, R.drawable.suka},
+            {R.drawable.kutsinta, R.drawable.yema},
+            {R.drawable.pancit, R.drawable.calamansi},
+            {R.drawable.itlognamaalat, R.drawable.kamatis},
+            {R.drawable.inasal, R.drawable.chickenoil},
+            {R.drawable.fishball, R.drawable.manongsauce},
+            {R.drawable.sisig, R.drawable.beer},
+            {R.drawable.biko, R.drawable.latik}
+    };
+
     private final int[] cardImageRes = new int[NUM_CARDS];
-    private final int[] pairIds      = new int[NUM_CARDS];
+    private final int[] pairIds = new int[NUM_CARDS];
     private final boolean[] cardFlipped = new boolean[NUM_CARDS];
     private final boolean[] cardMatched = new boolean[NUM_CARDS];
 
     private CardView[] cards;
     private ImageView[] images;
 
+    // ===== TIMER =====
     private final Runnable timerRunnable = new Runnable() {
         @Override
         public void run() {
             if (isPaused) return;
             secondsElapsed++;
             int minutes = secondsElapsed / 60;
-            int seconds  = secondsElapsed % 60;
+            int seconds = secondsElapsed % 60;
             tvTimer.setText(String.format(Locale.getDefault(), "%d:%02d", minutes, seconds));
             timerHandler.postDelayed(this, 1000);
         }
@@ -79,6 +92,13 @@ public class MainActivity4 extends BaseActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main4);
 
+        initializeUI();
+        setupCards();
+        initializeMusic();
+        setupPauseButton();
+    }
+
+    private void initializeUI() {
         tvScore = findViewById(R.id.tv_score);
         tvTimer = findViewById(R.id.tv_timer);
         tvLives = findViewById(R.id.tv_lives);
@@ -86,37 +106,63 @@ public class MainActivity4 extends BaseActivity {
 
         updateLivesDisplay();
         updateComboDisplay();
+    }
 
+    private void setupCards() {
         cards = new CardView[]{
-                findViewById(R.id.card_1),  findViewById(R.id.card_2),
-                findViewById(R.id.card_3),  findViewById(R.id.card_4),
-                findViewById(R.id.card_5),  findViewById(R.id.card_6),
-                findViewById(R.id.card_7),  findViewById(R.id.card_8),
-                findViewById(R.id.card_9),  findViewById(R.id.card_10),
+                findViewById(R.id.card_1), findViewById(R.id.card_2),
+                findViewById(R.id.card_3), findViewById(R.id.card_4),
+                findViewById(R.id.card_5), findViewById(R.id.card_6),
+                findViewById(R.id.card_7), findViewById(R.id.card_8),
+                findViewById(R.id.card_9), findViewById(R.id.card_10),
                 findViewById(R.id.card_11), findViewById(R.id.card_12)
         };
 
         images = new ImageView[]{
-                findViewById(R.id.img_1),  findViewById(R.id.img_2),
-                findViewById(R.id.img_3),  findViewById(R.id.img_4),
-                findViewById(R.id.img_5),  findViewById(R.id.img_6),
-                findViewById(R.id.img_7),  findViewById(R.id.img_8),
-                findViewById(R.id.img_9),  findViewById(R.id.img_10),
+                findViewById(R.id.img_1), findViewById(R.id.img_2),
+                findViewById(R.id.img_3), findViewById(R.id.img_4),
+                findViewById(R.id.img_5), findViewById(R.id.img_6),
+                findViewById(R.id.img_7), findViewById(R.id.img_8),
+                findViewById(R.id.img_9), findViewById(R.id.img_10),
                 findViewById(R.id.img_11), findViewById(R.id.img_12)
         };
 
         shuffleAndAssign();
-        previewCards(5000);
+        previewCards(3000); // ✅ CHANGED: Easy mode - 3 seconds
 
         for (int i = 0; i < cards.length; i++) {
             final int index = i;
             cards[i].setOnClickListener(v -> onCardClicked(index));
         }
+    }
 
+    private void setupPauseButton() {
         ImageButton btnPause = findViewById(R.id.btn_pause);
         btnPause.setOnClickListener(v -> showPauseDialog());
     }
 
+    // ===== MUSIC SYSTEM - USES GLOBAL MUSIC_MANAGER =====
+    private void initializeMusic() {
+        prefs = getSharedPreferences("settings", MODE_PRIVATE);
+        isMusicOn = prefs.getBoolean("music", true);
+
+        if (isMusicOn) {
+            music_manager.start(this);
+        }
+    }
+
+    private void toggleMusic(ToggleButton toggleButton) {
+        isMusicOn = toggleButton.isChecked();
+        prefs.edit().putBoolean("music", isMusicOn).apply();
+
+        if (isMusicOn) {
+            music_manager.start(this);
+        } else {
+            music_manager.pause();
+        }
+    }
+
+    // ===== GAME METHODS =====
     private void previewCards(int durationMs) {
         canFlip = false;
         for (int i = 0; i < cards.length; i++) {
@@ -158,46 +204,49 @@ public class MainActivity4 extends BaseActivity {
         score += points;
         tvScore.setText(String.valueOf(score));
         updateComboDisplay();
-        cardMatched[firstIndex]  = true;
+
+        cardMatched[firstIndex] = true;
         cardMatched[secondIndex] = true;
         cards[firstIndex].setVisibility(View.INVISIBLE);
         cards[secondIndex].setVisibility(View.INVISIBLE);
-        firstCard      = null;
+
+        firstCard = null;
         firstCardIndex = -1;
-        canFlip        = true;
+        canFlip = true;
         checkWin();
     }
 
     private void onWrongMatch(int firstIndex, int secondIndex) {
         combo = 0;
         updateComboDisplay();
-        cardFlipped[firstIndex]  = false;
+
+        cardFlipped[firstIndex] = false;
         cardFlipped[secondIndex] = false;
         cards[firstIndex].setCardBackgroundColor(0xFF78CBE4);
         cards[secondIndex].setCardBackgroundColor(0xFF78CBE4);
         images[firstIndex].setVisibility(View.GONE);
         images[secondIndex].setVisibility(View.GONE);
-        firstCard      = null;
+
+        firstCard = null;
         firstCardIndex = -1;
-        canFlip        = true;
+        canFlip = true;
         loseLife();
     }
 
     private void shuffleAndAssign() {
-        java.util.List<int[]> pairPool =
-                new java.util.ArrayList<>(java.util.Arrays.asList(allPairs));
-        java.util.Collections.shuffle(pairPool);
+        List<int[]> pairPool = new ArrayList<>(Arrays.asList(allPairs));
+        Collections.shuffle(pairPool);
 
-        java.util.List<int[]> deck = new java.util.ArrayList<>();
+        List<int[]> deck = new ArrayList<>();
         for (int p = 0; p < NUM_PAIRS; p++) {
             deck.add(new int[]{pairPool.get(p)[0], p});
             deck.add(new int[]{pairPool.get(p)[1], p});
         }
-        java.util.Collections.shuffle(deck);
+        Collections.shuffle(deck);
 
         for (int i = 0; i < NUM_CARDS; i++) {
             cardImageRes[i] = deck.get(i)[0];
-            pairIds[i]      = deck.get(i)[1];
+            pairIds[i] = deck.get(i)[1];
             images[i].setImageResource(cardImageRes[i]);
             images[i].setVisibility(View.GONE);
         }
@@ -217,12 +266,12 @@ public class MainActivity4 extends BaseActivity {
         images[index].setVisibility(View.VISIBLE);
 
         if (firstCard == null) {
-            firstCard      = cards[index];
+            firstCard = cards[index];
             firstCardIndex = index;
         } else {
             canFlip = false;
             final int secondIndex = index;
-            final int savedFirst  = firstCardIndex;
+            final int savedFirst = firstCardIndex;
 
             if (pairIds[savedFirst] == pairIds[secondIndex]) {
                 timerHandler.postDelayed(() -> onCorrectMatch(savedFirst, secondIndex), 600);
@@ -240,15 +289,16 @@ public class MainActivity4 extends BaseActivity {
         showWinDialog();
     }
 
+    // ===== DIALOGS =====
     private void showTryAgainDialog() {
         isPaused = true;
-        canFlip  = false;
+        canFlip = false;
 
         LayoutInflater inflater = LayoutInflater.from(this);
         View dialogView = inflater.inflate(R.layout.dialog_game_over, null);
 
-        Button btnTryAgain  = dialogView.findViewById(R.id.btn_try_again);
-        Button btnMainMenu  = dialogView.findViewById(R.id.btn_main_menu);
+        Button btnTryAgain = dialogView.findViewById(R.id.btn_try_again);
+        Button btnMainMenu = dialogView.findViewById(R.id.btn_main_menu);
 
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setView(dialogView);
@@ -260,17 +310,12 @@ public class MainActivity4 extends BaseActivity {
 
         btnTryAgain.setOnClickListener(v -> {
             dialog.dismiss();
-            Intent intent = getIntent();
-            finish();
-            startActivity(intent);
+            restartGame();
         });
 
         btnMainMenu.setOnClickListener(v -> {
             dialog.dismiss();
-            Intent intent = new Intent(MainActivity4.this, MainActivity2.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
-            startActivity(intent);
-            finish();
+            goToMainMenu();
         });
 
         dialog.show();
@@ -278,15 +323,18 @@ public class MainActivity4 extends BaseActivity {
 
     private void showPauseDialog() {
         isPaused = true;
-        canFlip  = false;
+        canFlip = false;
         timerHandler.removeCallbacks(timerRunnable);
 
         LayoutInflater inflater = LayoutInflater.from(this);
         View dialogView = inflater.inflate(R.layout.dialog_pause, null);
 
-        Button btnResume  = dialogView.findViewById(R.id.btn_resume);
+        Button btnResume = dialogView.findViewById(R.id.btn_resume);
         Button btnRestart = dialogView.findViewById(R.id.btn_restart);
-        Button btnQuit    = dialogView.findViewById(R.id.btn_quit);
+        Button btnQuit = dialogView.findViewById(R.id.btn_quit);
+        ToggleButton btnMusicToggle = dialogView.findViewById(R.id.dialog_toggle_music);
+
+        btnMusicToggle.setChecked(isMusicOn);
 
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setView(dialogView);
@@ -296,50 +344,29 @@ public class MainActivity4 extends BaseActivity {
             pauseDialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
         }
 
-        btnResume.setOnClickListener(v -> {
-            pauseDialog.dismiss();
-            pauseDialog = null;
-            isPaused    = false;
-            canFlip     = true;
-            if (timerRunning) {
-                timerHandler.postDelayed(timerRunnable, 1000);
-            }
+        btnMusicToggle.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            toggleMusic(btnMusicToggle);
         });
 
-        btnRestart.setOnClickListener(v -> {
-            pauseDialog.dismiss();
-            pauseDialog = null;
-            timerHandler.removeCallbacks(timerRunnable);
-            Intent intent = getIntent();
-            finish();
-            startActivity(intent);
-        });
-
-        btnQuit.setOnClickListener(v -> {
-            pauseDialog.dismiss();
-            pauseDialog = null;
-            timerHandler.removeCallbacks(timerRunnable);
-            Intent intent = new Intent(MainActivity4.this, MainActivity2.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
-            startActivity(intent);
-            finish();
-        });
+        btnResume.setOnClickListener(v -> resumeGame());
+        btnRestart.setOnClickListener(v -> restartGame());
+        btnQuit.setOnClickListener(v -> goToMainMenu());
 
         pauseDialog.show();
     }
 
     private void showWinDialog() {
         int minutes = secondsElapsed / 60;
-        int seconds  = secondsElapsed % 60;
+        int seconds = secondsElapsed % 60;
         String timeFormatted = String.format(Locale.getDefault(), "%d:%02d", minutes, seconds);
 
         LayoutInflater inflater = LayoutInflater.from(this);
         View dialogView = inflater.inflate(R.layout.dialog_win, null);
 
         TextView tvDialogScore = dialogView.findViewById(R.id.tv_dialog_score);
-        TextView tvDialogTime  = dialogView.findViewById(R.id.tv_dialog_time);
-        Button   btnRestart    = dialogView.findViewById(R.id.btn_restart);
-        Button   btnBack       = dialogView.findViewById(R.id.btn_back);
+        TextView tvDialogTime = dialogView.findViewById(R.id.tv_dialog_time);
+        Button btnRestart = dialogView.findViewById(R.id.btn_restart);
+        Button btnBack = dialogView.findViewById(R.id.btn_back);
 
         tvDialogScore.setText(String.valueOf(score));
         tvDialogTime.setText(timeFormatted);
@@ -352,31 +379,68 @@ public class MainActivity4 extends BaseActivity {
             dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
         }
 
-        btnRestart.setOnClickListener(v -> {
-            dialog.dismiss();
-            Intent intent = getIntent();
-            finish();
-            startActivity(intent);
-        });
-
-        btnBack.setOnClickListener(v -> {
-            dialog.dismiss();
-            Intent intent = new Intent(MainActivity4.this, MainActivity2.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
-            startActivity(intent);
-            finish();
-        });
+        btnRestart.setOnClickListener(v -> restartGame());
+        btnBack.setOnClickListener(v -> goToMainMenu());
 
         dialog.show();
     }
 
+    // ===== UTILITY METHODS =====
+    private void resumeGame() {
+        if (pauseDialog != null) {
+            pauseDialog.dismiss();
+            pauseDialog = null;
+        }
+        isPaused = false;
+        canFlip = true;
+        if (timerRunning) {
+            timerHandler.postDelayed(timerRunnable, 1000);
+        }
+    }
+
+    private void restartGame() {
+        if (pauseDialog != null) {
+            pauseDialog.dismiss();
+            pauseDialog = null;
+        }
+        timerHandler.removeCallbacks(timerRunnable);
+        Intent intent = getIntent();
+        finish();
+        startActivity(intent);
+    }
+
+    private void goToMainMenu() {
+        if (pauseDialog != null) {
+            pauseDialog.dismiss();
+            pauseDialog = null;
+        }
+        timerHandler.removeCallbacks(timerRunnable);
+        Intent intent = new Intent(MainActivity4.this, MainActivity2.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
+        startActivity(intent);
+        finish();
+    }
+
+    // ===== LIFECYCLE METHODS =====
     @Override
     protected void onPause() {
         super.onPause();
         if (timerRunning && !isPaused) {
             isPaused = true;
-            canFlip  = false;
+            canFlip = false;
             timerHandler.removeCallbacks(timerRunnable);
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (prefs != null) {
+            boolean savedMusicState = prefs.getBoolean("music", true);
+            isMusicOn = savedMusicState;
+            if (isMusicOn) {
+                music_manager.start(this);
+            }
         }
     }
 

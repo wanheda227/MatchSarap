@@ -1,6 +1,7 @@
 package com.example.matchsarap;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -10,6 +11,7 @@ import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.ToggleButton;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.cardview.widget.CardView;
@@ -18,7 +20,10 @@ import java.util.Locale;
 
 public class MainActivity6 extends BaseActivity {
 
+    // ===== UI ELEMENTS =====
     private TextView tvScore, tvTimer, tvLives, tvCombo;
+
+    // ===== GAME STATE =====
     private int score = 0;
     private int secondsElapsed = 0;
     private int lives = 10;
@@ -26,13 +31,16 @@ public class MainActivity6 extends BaseActivity {
     private final Handler timerHandler = new Handler(Looper.getMainLooper());
     private boolean timerRunning = false;
     private boolean isPaused = false;
-
     private CardView firstCard = null;
     private int firstCardIndex = -1;
     private boolean canFlip = true;
-
     private AlertDialog pauseDialog = null;
 
+    // ===== MUSIC SYSTEM - GLOBAL SYNC =====
+    private SharedPreferences prefs;
+    private boolean isMusicOn = true;
+
+    // ===== CARDS =====
     private final int[] imageRes = {
             R.drawable.bagoong, R.drawable.karekare,
             R.drawable.bibingka, R.drawable.putobumbong,
@@ -84,6 +92,12 @@ public class MainActivity6 extends BaseActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main6);
 
+        initializeUI();
+        setupCards();
+        initializeMusic();
+    }
+
+    private void initializeUI() {
         tvScore = findViewById(R.id.tv_score);
         tvTimer = findViewById(R.id.tv_timer);
         tvLives = findViewById(R.id.tv_lives);
@@ -91,7 +105,9 @@ public class MainActivity6 extends BaseActivity {
 
         updateLivesDisplay();
         updateComboDisplay();
+    }
 
+    private void setupCards() {
         cards = new CardView[]{
                 findViewById(R.id.card_1),  findViewById(R.id.card_2),
                 findViewById(R.id.card_3),  findViewById(R.id.card_4),
@@ -129,7 +145,7 @@ public class MainActivity6 extends BaseActivity {
         };
 
         shuffleAndAssign();
-        previewCards(15000);
+        previewCards(10000); // ✅ CHANGED: Hard mode - 10 seconds
 
         for (int i = 0; i < cards.length; i++) {
             final int index = i;
@@ -140,6 +156,27 @@ public class MainActivity6 extends BaseActivity {
         btnPause.setOnClickListener(v -> showPauseDialog());
     }
 
+    // ===== MUSIC SYSTEM =====
+    private void initializeMusic() {
+        prefs = getSharedPreferences("settings", MODE_PRIVATE);
+        isMusicOn = prefs.getBoolean("music", true);
+        if (isMusicOn) {
+            music_manager.start(this);
+        }
+    }
+
+    private void toggleMusic(ToggleButton toggleButton) {
+        isMusicOn = toggleButton.isChecked();
+        prefs.edit().putBoolean("music", isMusicOn).apply();
+
+        if (isMusicOn) {
+            music_manager.start(this);
+        } else {
+            music_manager.pause();
+        }
+    }
+
+    // ===== GAME METHODS =====
     private void previewCards(int durationMs) {
         canFlip = false;
         for (int i = 0; i < cards.length; i++) {
@@ -255,6 +292,7 @@ public class MainActivity6 extends BaseActivity {
         showWinDialog();
     }
 
+    // ===== DIALOGS WITH MUSIC TOGGLE =====
     private void showTryAgainDialog() {
         isPaused = true;
         canFlip  = false;
@@ -299,9 +337,12 @@ public class MainActivity6 extends BaseActivity {
         LayoutInflater inflater = LayoutInflater.from(this);
         View dialogView = inflater.inflate(R.layout.dialog_pause, null);
 
-        Button btnResume  = dialogView.findViewById(R.id.btn_resume);
+        Button btnResume = dialogView.findViewById(R.id.btn_resume);
         Button btnRestart = dialogView.findViewById(R.id.btn_restart);
-        Button btnQuit    = dialogView.findViewById(R.id.btn_quit);
+        Button btnQuit = dialogView.findViewById(R.id.btn_quit);
+        ToggleButton btnMusicToggle = dialogView.findViewById(R.id.dialog_toggle_music);
+
+        btnMusicToggle.setChecked(isMusicOn);
 
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setView(dialogView);
@@ -310,6 +351,8 @@ public class MainActivity6 extends BaseActivity {
         if (pauseDialog.getWindow() != null) {
             pauseDialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
         }
+
+        btnMusicToggle.setOnCheckedChangeListener((buttonView, isChecked) -> toggleMusic(btnMusicToggle));
 
         btnResume.setOnClickListener(v -> {
             pauseDialog.dismiss();
@@ -383,6 +426,18 @@ public class MainActivity6 extends BaseActivity {
         });
 
         dialog.show();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (prefs != null) {
+            boolean savedMusicState = prefs.getBoolean("music", true);
+            isMusicOn = savedMusicState;
+            if (isMusicOn) {
+                music_manager.start(this);
+            }
+        }
     }
 
     @Override

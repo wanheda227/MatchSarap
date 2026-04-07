@@ -197,52 +197,96 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
+        <!-- PAIR 1: Cards 1+2 - BLUE BACK + Light Blue Food BG -->
         <androidx.cardview.widget.CardView android:id="@+id/card_1" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="6dp" app:cardCornerRadius="12dp" app:cardElevation="6dp" app:cardBackgroundColor="#78CBE4">
-            <ImageView android:id="@+id/img_1" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:padding="8dp" android:contentDescription="@string/card_image" android:visibility="gone" />
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent" android:padding="8dp">
+                <!-- PASTEL BG BEHIND FOOD -->
+                <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="#E3F2FD" android:visibility="gone"/>
+                <!-- FOOD IMAGE -->
+                <ImageView android:id="@+id/img_1" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="@string/card_image" android:visibility="gone" />
+            </FrameLayout>
         </androidx.cardview.widget.CardView>
 
         <androidx.cardview.widget.CardView android:id="@+id/card_2" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="6dp" app:cardCornerRadius="12dp" app:cardElevation="6dp" app:cardBackgroundColor="#78CBE4">
-            <ImageView android:id="@+id/img_2" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:padding="8dp" android:contentDescription="@string/card_image" android:visibility="gone" />
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent" android:padding="8dp">
+                <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="#E3F2FD" android:visibility="gone"/>
+                <ImageView android:id="@+id/img_2" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="@string/card_image" android:visibility="gone" />
+            </FrameLayout>
         </androidx.cardview.widget.CardView>
 
+        <!-- PAIR 2: Cards 3+4 - BLUE BACK + Light Purple Food BG -->
         <androidx.cardview.widget.CardView android:id="@+id/card_3" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="6dp" app:cardCornerRadius="12dp" app:cardElevation="6dp" app:cardBackgroundColor="#78CBE4">
-            <ImageView android:id="@+id/img_3" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:padding="8dp" android:contentDescription="@string/card_image" android:visibility="gone" />
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent" android:padding="8dp">
+                <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="#F3E5F5" android:visibility="gone"/>
+                <ImageView android:id="@+id/img_3" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="@string/card_image" android:visibility="gone" />
+            </FrameLayout>
         </androidx.cardview.widget.CardView>
 
         <androidx.cardview.widget.CardView android:id="@+id/card_4" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="6dp" app:cardCornerRadius="12dp" app:cardElevation="6dp" app:cardBackgroundColor="#78CBE4">
-            <ImageView android:id="@+id/img_4" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:padding="8dp" android:contentDescription="@string/card_image" android:visibility="gone" />
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent" android:padding="8dp">
+                <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="#F3E5F5" android:visibility="gone"/>
+                <ImageView android:id="@+id/img_4" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="@string/card_image" android:visibility="gone" />
+            </FrameLayout>
         </androidx.cardview.widget.CardView>
 
+        <!-- PAIR 3: Cards 5+6 - BLUE BACK + Light Green Food BG -->
         <androidx.cardview.widget.CardView android:id="@+id/card_5" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="6dp" app:cardCornerRadius="12dp" app:cardElevation="6dp" app:cardBackgroundColor="#78CBE4">
-            <ImageView android:id="@+id/img_5" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:padding="8dp" android:contentDescription="@string/card_image" android:visibility="gone" />
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent" android:padding="8dp">
+                <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="#E8F5E8" android:visibility="gone"/>
+                <ImageView android:id="@+id/img_5" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="@string/card_image" android:visibility="gone" />
+            </FrameLayout>
         </androidx.cardview.widget.CardView>
 
         <androidx.cardview.widget.CardView android:id="@+id/card_6" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="6dp" app:cardCornerRadius="12dp" app:cardElevation="6dp" app:cardBackgroundColor="#78CBE4">
-            <ImageView android:id="@+id/img_6" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:padding="8dp" android:contentDescription="@string/card_image" android:visibility="gone" />
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent" android:padding="8dp">
+                <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="#E8F5E8" android:visibility="gone"/>
+                <ImageView android:id="@+id/img_6" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="@string/card_image" android:visibility="gone" />
+            </FrameLayout>
         </androidx.cardview.widget.CardView>
 
+        <!-- PAIR 4: Cards 7+8 - BLUE BACK + Light Orange Food BG -->
         <androidx.cardview.widget.CardView android:id="@+id/card_7" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="6dp" app:cardCornerRadius="12dp" app:cardElevation="6dp" app:cardBackgroundColor="#78CBE4">
-            <ImageView android:id="@+id/img_7" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:padding="8dp" android:contentDescription="@string/card_image" android:visibility="gone" />
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent" android:padding="8dp">
+                <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="#FFF3E0" android:visibility="gone"/>
+                <ImageView android:id="@+id/img_7" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="@string/card_image" android:visibility="gone" />
+            </FrameLayout>
         </androidx.cardview.widget.CardView>
 
         <androidx.cardview.widget.CardView android:id="@+id/card_8" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="6dp" app:cardCornerRadius="12dp" app:cardElevation="6dp" app:cardBackgroundColor="#78CBE4">
-            <ImageView android:id="@+id/img_8" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:padding="8dp" android:contentDescription="@string/card_image" android:visibility="gone" />
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent" android:padding="8dp">
+                <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="#FFF3E0" android:visibility="gone"/>
+                <ImageView android:id="@+id/img_8" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="@string/card_image" android:visibility="gone" />
+            </FrameLayout>
         </androidx.cardview.widget.CardView>
 
+        <!-- PAIR 5: Cards 9+10 - BLUE BACK + Light Pink Food BG -->
         <androidx.cardview.widget.CardView android:id="@+id/card_9" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="6dp" app:cardCornerRadius="12dp" app:cardElevation="6dp" app:cardBackgroundColor="#78CBE4">
-            <ImageView android:id="@+id/img_9" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:padding="8dp" android:contentDescription="@string/card_image" android:visibility="gone" />
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent" android:padding="8dp">
+                <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="#FCE4EC" android:visibility="gone"/>
+                <ImageView android:id="@+id/img_9" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="@string/card_image" android:visibility="gone" />
+            </FrameLayout>
         </androidx.cardview.widget.CardView>
 
         <androidx.cardview.widget.CardView android:id="@+id/card_10" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="6dp" app:cardCornerRadius="12dp" app:cardElevation="6dp" app:cardBackgroundColor="#78CBE4">
-            <ImageView android:id="@+id/img_10" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:padding="8dp" android:contentDescription="@string/card_image" android:visibility="gone" />
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent" android:padding="8dp">
+                <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="#FCE4EC" android:visibility="gone"/>
+                <ImageView android:id="@+id/img_10" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="@string/card_image" android:visibility="gone" />
+            </FrameLayout>
         </androidx.cardview.widget.CardView>
 
+        <!-- PAIR 6: Cards 11+12 - BLUE BACK + Light Teal Food BG -->
         <androidx.cardview.widget.CardView android:id="@+id/card_11" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="6dp" app:cardCornerRadius="12dp" app:cardElevation="6dp" app:cardBackgroundColor="#78CBE4">
-            <ImageView android:id="@+id/img_11" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:padding="8dp" android:contentDescription="@string/card_image" android:visibility="gone" />
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent" android:padding="8dp">
+                <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="#E0F2F1" android:visibility="gone"/>
+                <ImageView android:id="@+id/img_11" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="@string/card_image" android:visibility="gone" />
+            </FrameLayout>
         </androidx.cardview.widget.CardView>
 
         <androidx.cardview.widget.CardView android:id="@+id/card_12" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="6dp" app:cardCornerRadius="12dp" app:cardElevation="6dp" app:cardBackgroundColor="#78CBE4">
-            <ImageView android:id="@+id/img_12" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:padding="8dp" android:contentDescription="@string/card_image" android:visibility="gone" />
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent" android:padding="8dp">
+                <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="#E0F2F1" android:visibility="gone"/>
+                <ImageView android:id="@+id/img_12" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="@string/card_image" android:visibility="gone" />
+            </FrameLayout>
         </androidx.cardview.widget.CardView>
 
     </GridLayout>
