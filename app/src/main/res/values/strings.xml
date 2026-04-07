@@ -5,23 +5,23 @@
     <string name="btn_leaderboards">LEADERBOARDS</string>
     <string name="btn_how_to_play">HOW TO PLAY</string>
     <string name="bg_main_menu">Main menu background</string>
-    <string name="title_select_difficulty">SELECT DIFFICULTY</string>
-    <string name="btn_easy">EASY — 3×4</string>
-    <string name="btn_medium">MEDIUM — 4×4</string>
-    <string name="btn_hard">HARD — 5×6</string>
+    <string name="title_select_difficulty">Choose Level:</string>
+    <string name="btn_easy">1. Easy (3x4)</string>
+    <string name="btn_medium">2. Medium (4×4)</string>
+    <string name="btn_hard">3. Hard (5×6)</string>
     <string name="btn_back">BACK</string>
     <string name="bg_difficulty">Difficulty screen background</string>
-    <string name="title_how_to_play">📖 HOW TO PLAY</string>
-    <string name="step_1_num">1️⃣</string>
-    <string name="step_1_text">Choose a difficulty: Easy (3×4), Medium (4×4), or Hard (5×5).</string>
-    <string name="step_2_num">2️⃣</string>
-    <string name="step_2_text">All cards start face-down. Tap any card to flip it and reveal the image.</string>
-    <string name="step_3_num">3️⃣</string>
-    <string name="step_3_text">Tap a second card. If both cards match, they stay face-up!</string>
-    <string name="step_4_num">4️⃣</string>
-    <string name="step_4_text">If they don\'t match, both cards flip back face-down. Remember their positions!</string>
-    <string name="step_5_num">5️⃣</string>
-    <string name="step_5_text">Match all pairs as fast as possible. Your score is based on speed and accuracy!</string>
+    <string name="title_how_to_play">Instructions:</string>
+    <string name="step_1_num"><font color="#FFFFFF">1:</font></string>
+    <string name="step_1_text"><font color="#FFFFFF">Pick your level: Easy, Medium, or Hard.</font></string>
+    <string name="step_2_num"><font color="#FFFFFF">2:</font></string>
+    <string name="step_2_text"><font color="#FFFFFF">Tap any card to see the hidden picture.</font></string>
+    <string name="step_3_num"><font color="#FFFFFF">3:</font></string>
+    <string name="step_3_text"><font color="#FFFFFF">Tap another card. If they match, they stay open and vanish, you matched them right!</font></string>
+    <string name="step_4_num"><font color="#FFFFFF">4:</font></string>
+    <string name="step_4_text"><font color="#FFFFFF">If they do not match, they flip back over. Try to remember where they were!</font></string>
+    <string name="step_5_num"><font color="#FFFFFF">5:</font></string>
+    <string name="step_5_text"><font color="#FFFFFF">Match all the cards quickly and with fewer mistakes to get a high score.</font></string>
     <string name="btn_back_arrow">← BACK</string>
     <string name="bg_how_to_play">How to play background</string>
     <string name="label_score">SCORE</string>
@@ -34,15 +34,15 @@
     <string name="dialog_title_win">Level Complete!</string>
     <string name="dialog_subtitle_win">You matched all the pairs!</string>
     <string name="btn_restart">↺  RESTART</string>
-    <string name="title_leaderboards">🏆 LEADERBOARDS</string>
+    <string name="title_leaderboards">LEADERBOARDS</string>
     <string name="label_rank">RANK</string>
     <string name="label_name">NAME</string>
-    <string name="rank_1_icon">🥇</string>
-    <string name="rank_2_icon">🥈</string>
-    <string name="rank_3_icon">🥉</string>
-    <string name="rank_1_name">Carlos</string>
-    <string name="rank_2_name">Maria</string>
-    <string name="rank_3_name">Jose</string>
+    <string name="rank_1_icon">❶</string>
+    <string name="rank_2_icon">❷</string>
+    <string name="rank_3_icon">❸</string>
+    <string name="rank_1_name">Ben</string>
+    <string name="rank_2_name">Jam</string>
+    <string name="rank_3_name">Maku</string>
     <string name="rank_4_name">Ana</string>
     <string name="rank_5_name">Pedro</string>
     <string name="rank_1_score">1500</string>
@@ -55,15 +55,29 @@
     <string name="rank_3_time">1:02</string>
     <string name="rank_4_time">1:15</string>
     <string name="rank_5_time">1:40</string>
-    <string name="rank_4_num">4</string>
-    <string name="rank_5_num">5</string>
+    <string name="rank_4_num">❹</string>
+    <string name="rank_5_num">❺</string>
     <string name="bg_leaderboards">Leaderboards background</string>
     <string name="pause_game">Pause Game</string>
     <string name="paused_icon">Paused</string>
     <string name="game_paused">Game Paused</string>
     <string name="btn_resume">RESUME</string>
-
     <string name="music_on">Music ON</string>
     <string name="music_off">Music OFF</string>
+    <string name="credits">Credits</string>
+    <string name="developed_by">Developed by:</string>
+    <string name="developers">Dela Cruz, Benedict John and Bautista, Mark</string>
+    <string name="art_design">Art and Design:</string>
+    <string name="team_name">MatchSarap Team</string>
+    <string name="thank_you">Thank you for playing mga mama mama namin!</string>
+    <string name="ok">OK</string>
+    <string name="version_1_0">Version 1.0</string>
+    <string name="matchsarap_is_a_filipino_food_matching_card_game_match_pairs_of_iconic_filipino_food_combinations_to_win">MatchSarap is a Filipino food matching card game. Match pairs of iconic Filipino food combinations to win!</string>
+    <string name="about_app">About App</string>
+    <string name="off">▹</string>
+    <string name="on">▶</string>
+    <string name="settings">⚙︎</string>
+    <string name="music">Music:</string>
+
 
 </resources>

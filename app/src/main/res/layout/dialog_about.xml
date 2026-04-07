@@ -10,7 +10,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="About App"
+        android:text="@string/about_app"
         android:textColor="#FFFFFF"
         android:textSize="28sp"
         android:textStyle="bold"
@@ -19,7 +19,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="MatchSarap is a Filipino food matching card game. Match pairs of iconic Filipino food combinations to win!"
+        android:text="@string/matchsarap_is_a_filipino_food_matching_card_game_match_pairs_of_iconic_filipino_food_combinations_to_win"
         android:textColor="#DDFFFFFF"
         android:textSize="15sp"
         android:gravity="center"
@@ -28,7 +28,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Version 1.0"
+        android:text="@string/version_1_0"
         android:textColor="#B2EAF8"
         android:textSize="13sp"
         android:gravity="center"

@@ -140,7 +140,7 @@ public class MainActivity5 extends BaseActivity {
     }
 
     private void updateLivesDisplay() {
-        tvLives.setText(String.format(Locale.getDefault(), "❤️ %d", lives));
+        tvLives.setText(String.format(Locale.getDefault(), "%d", lives));
     }
 
     private void updateComboDisplay() {

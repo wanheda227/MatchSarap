@@ -34,7 +34,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <!-- Score -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="56dp"
@@ -69,7 +68,6 @@
                 android:shadowRadius="4" />
         </LinearLayout>
 
-        <!-- Lives -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="56dp"
@@ -94,7 +92,7 @@
                 android:id="@+id/tv_lives"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="❤️ 3"
+                android:text="5"
                 android:textColor="#FFFFFF"
                 android:textSize="18sp"
                 android:textStyle="bold"
@@ -104,7 +102,6 @@
                 android:shadowRadius="4" />
         </LinearLayout>
 
-        <!-- Pause Button -->
         <ImageButton
             android:id="@+id/btn_pause"
             android:layout_width="56dp"
@@ -117,7 +114,6 @@
             android:contentDescription="@string/pause_game"
             android:elevation="6dp" />
 
-        <!-- Combo -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="56dp"
@@ -152,7 +148,6 @@
                 android:shadowRadius="4" />
         </LinearLayout>
 
-        <!-- Timer -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="56dp"

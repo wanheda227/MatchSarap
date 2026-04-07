@@ -12,7 +12,7 @@
         android:layout_height="wrap_content"
         android:text="@string/dialog_title_win"
         android:textColor="#FFFFFF"
-        android:textSize="34sp"
+        android:textSize="30sp"
         android:textStyle="bold"
         android:layout_marginBottom="6dp" />
 
