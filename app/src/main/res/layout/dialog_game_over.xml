@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="300dp"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/row_normal"
+    android:padding="28dp"
+    android:gravity="center">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Game Over!"
+        android:textColor="#FFFFFF"
+        android:textSize="34sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="6dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="You ran out of lives!"
+        android:textColor="#DDFFFFFF"
+        android:textSize="18sp"
+        android:layout_marginBottom="28dp" />
+
+    <Button
+        android:id="@+id/btn_try_again"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:text="Try Again"
+        android:textColor="#FFFFFF"
+        android:textStyle="bold"
+        android:textSize="18sp"
+        android:letterSpacing="0.1"
+        android:backgroundTint="#78CBE4"
+        android:elevation="4dp"
+        android:layout_marginBottom="10dp" />
+
+    <Button
+        android:id="@+id/btn_main_menu"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:text="Main Menu"
+        android:textColor="#78CBE4"
+        android:textStyle="bold"
+        android:textSize="18sp"
+        android:letterSpacing="0.1"
+        android:backgroundTint="#FFFFFF"
+        android:elevation="4dp" />
+
+</LinearLayout>

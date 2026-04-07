@@ -12,16 +12,17 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
 
 import java.util.Locale;
 
-public class MainActivity4 extends AppCompatActivity {
+public class MainActivity4 extends BaseActivity {
 
-    private TextView tvScore, tvTimer;
+    private TextView tvScore, tvTimer, tvLives, tvCombo;
     private int score = 0;
     private int secondsElapsed = 0;
+    private int lives = 3;
+    private int combo = 0;
     private final Handler timerHandler = new Handler(Looper.getMainLooper());
     private boolean timerRunning = false;
     private boolean isPaused = false;
@@ -80,6 +81,11 @@ public class MainActivity4 extends AppCompatActivity {
 
         tvScore = findViewById(R.id.tv_score);
         tvTimer = findViewById(R.id.tv_timer);
+        tvLives = findViewById(R.id.tv_lives);
+        tvCombo = findViewById(R.id.tv_combo);
+
+        updateLivesDisplay();
+        updateComboDisplay();
 
         cards = new CardView[]{
                 findViewById(R.id.card_1),  findViewById(R.id.card_2),
@@ -100,6 +106,7 @@ public class MainActivity4 extends AppCompatActivity {
         };
 
         shuffleAndAssign();
+        previewCards(5000);
 
         for (int i = 0; i < cards.length; i++) {
             final int index = i;
@@ -108,6 +115,72 @@ public class MainActivity4 extends AppCompatActivity {
 
         ImageButton btnPause = findViewById(R.id.btn_pause);
         btnPause.setOnClickListener(v -> showPauseDialog());
+    }
+
+    private void previewCards(int durationMs) {
+        canFlip = false;
+        for (int i = 0; i < cards.length; i++) {
+            cards[i].setCardBackgroundColor(0xFFFFFFFF);
+            images[i].setVisibility(View.VISIBLE);
+        }
+        timerHandler.postDelayed(() -> {
+            for (int i = 0; i < cards.length; i++) {
+                if (!cardMatched[i]) {
+                    cards[i].setCardBackgroundColor(0xFF78CBE4);
+                    images[i].setVisibility(View.GONE);
+                    cardFlipped[i] = false;
+                }
+            }
+            canFlip = true;
+        }, durationMs);
+    }
+
+    private void updateLivesDisplay() {
+        tvLives.setText(String.format(Locale.getDefault(), "❤️ %d", lives));
+    }
+
+    private void updateComboDisplay() {
+        tvCombo.setText(String.format(Locale.getDefault(), "x%d", combo));
+    }
+
+    private void loseLife() {
+        lives--;
+        updateLivesDisplay();
+        if (lives <= 0) {
+            timerHandler.removeCallbacks(timerRunnable);
+            showTryAgainDialog();
+        }
+    }
+
+    private void onCorrectMatch(int firstIndex, int secondIndex) {
+        combo++;
+        int points = 100 * combo;
+        score += points;
+        tvScore.setText(String.valueOf(score));
+        updateComboDisplay();
+        cardMatched[firstIndex]  = true;
+        cardMatched[secondIndex] = true;
+        cards[firstIndex].setVisibility(View.INVISIBLE);
+        cards[secondIndex].setVisibility(View.INVISIBLE);
+        firstCard      = null;
+        firstCardIndex = -1;
+        canFlip        = true;
+        checkWin();
+    }
+
+    private void onWrongMatch(int firstIndex, int secondIndex) {
+        combo = 0;
+        updateComboDisplay();
+        cardFlipped[firstIndex]  = false;
+        cardFlipped[secondIndex] = false;
+        cards[firstIndex].setCardBackgroundColor(0xFF78CBE4);
+        cards[secondIndex].setCardBackgroundColor(0xFF78CBE4);
+        images[firstIndex].setVisibility(View.GONE);
+        images[secondIndex].setVisibility(View.GONE);
+        firstCard      = null;
+        firstCardIndex = -1;
+        canFlip        = true;
+        loseLife();
     }
 
     private void shuffleAndAssign() {
@@ -152,30 +225,9 @@ public class MainActivity4 extends AppCompatActivity {
             final int savedFirst  = firstCardIndex;
 
             if (pairIds[savedFirst] == pairIds[secondIndex]) {
-                timerHandler.postDelayed(() -> {
-                    cardMatched[savedFirst]  = true;
-                    cardMatched[secondIndex] = true;
-                    cards[savedFirst].setVisibility(View.INVISIBLE);
-                    cards[secondIndex].setVisibility(View.INVISIBLE);
-                    score += 100;
-                    tvScore.setText(String.valueOf(score));
-                    firstCard      = null;
-                    firstCardIndex = -1;
-                    canFlip        = true;
-                    checkWin();
-                }, 600);
+                timerHandler.postDelayed(() -> onCorrectMatch(savedFirst, secondIndex), 600);
             } else {
-                timerHandler.postDelayed(() -> {
-                    cardFlipped[savedFirst]  = false;
-                    cardFlipped[secondIndex] = false;
-                    cards[savedFirst].setCardBackgroundColor(0xFF78CBE4);
-                    cards[secondIndex].setCardBackgroundColor(0xFF78CBE4);
-                    images[savedFirst].setVisibility(View.GONE);
-                    images[secondIndex].setVisibility(View.GONE);
-                    firstCard      = null;
-                    firstCardIndex = -1;
-                    canFlip        = true;
-                }, 800);
+                timerHandler.postDelayed(() -> onWrongMatch(savedFirst, secondIndex), 800);
             }
         }
     }
@@ -186,6 +238,42 @@ public class MainActivity4 extends AppCompatActivity {
         }
         timerHandler.removeCallbacks(timerRunnable);
         showWinDialog();
+    }
+
+    private void showTryAgainDialog() {
+        isPaused = true;
+        canFlip  = false;
+
+        LayoutInflater inflater = LayoutInflater.from(this);
+        View dialogView = inflater.inflate(R.layout.dialog_game_over, null);
+
+        Button btnTryAgain  = dialogView.findViewById(R.id.btn_try_again);
+        Button btnMainMenu  = dialogView.findViewById(R.id.btn_main_menu);
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setView(dialogView);
+        builder.setCancelable(false);
+        AlertDialog dialog = builder.create();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        }
+
+        btnTryAgain.setOnClickListener(v -> {
+            dialog.dismiss();
+            Intent intent = getIntent();
+            finish();
+            startActivity(intent);
+        });
+
+        btnMainMenu.setOnClickListener(v -> {
+            dialog.dismiss();
+            Intent intent = new Intent(MainActivity4.this, MainActivity2.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
+            startActivity(intent);
+            finish();
+        });
+
+        dialog.show();
     }
 
     private void showPauseDialog() {

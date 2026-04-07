@@ -63,5 +63,7 @@
     <string name="game_paused">Game Paused</string>
     <string name="btn_resume">RESUME</string>
 
+    <string name="music_on">Music ON</string>
+    <string name="music_off">Music OFF</string>
 
 </resources>

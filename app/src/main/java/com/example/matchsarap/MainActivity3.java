@@ -4,9 +4,8 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 
-import androidx.appcompat.app.AppCompatActivity;
 
-public class MainActivity3 extends AppCompatActivity {
+public class MainActivity3 extends BaseActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

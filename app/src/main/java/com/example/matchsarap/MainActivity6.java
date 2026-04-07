@@ -12,16 +12,17 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
 
 import java.util.Locale;
 
-public class MainActivity6 extends AppCompatActivity {
+public class MainActivity6 extends BaseActivity {
 
-    private TextView tvScore, tvTimer;
+    private TextView tvScore, tvTimer, tvLives, tvCombo;
     private int score = 0;
     private int secondsElapsed = 0;
+    private int lives = 10;
+    private int combo = 0;
     private final Handler timerHandler = new Handler(Looper.getMainLooper());
     private boolean timerRunning = false;
     private boolean isPaused = false;
@@ -33,54 +34,29 @@ public class MainActivity6 extends AppCompatActivity {
     private AlertDialog pauseDialog = null;
 
     private final int[] imageRes = {
-            R.drawable.bagoong,
-            R.drawable.karekare,
-            R.drawable.bibingka,
-            R.drawable.putobumbong,
-            R.drawable.fries,
-            R.drawable.sundae,
-            R.drawable.dinuguan,
-            R.drawable.puto,
-            R.drawable.champorado,
-            R.drawable.tuyo,
-            R.drawable.kape,
-            R.drawable.pandesal,
-            R.drawable.lechon,
-            R.drawable.mangtomas,
-            R.drawable.lumpia,
-            R.drawable.suka,
-            R.drawable.kutsinta,
-            R.drawable.yema,
-            R.drawable.pancit,
-            R.drawable.calamansi,
-            R.drawable.itlognamaalat,
-            R.drawable.kamatis,
-            R.drawable.inasal,
-            R.drawable.chickenoil,
-            R.drawable.fishball,
-            R.drawable.manongsauce,
-            R.drawable.sisig,
-            R.drawable.beer,
-            R.drawable.biko,
-            R.drawable.latik
+            R.drawable.bagoong, R.drawable.karekare,
+            R.drawable.bibingka, R.drawable.putobumbong,
+            R.drawable.fries, R.drawable.sundae,
+            R.drawable.dinuguan, R.drawable.puto,
+            R.drawable.champorado, R.drawable.tuyo,
+            R.drawable.kape, R.drawable.pandesal,
+            R.drawable.lechon, R.drawable.mangtomas,
+            R.drawable.lumpia, R.drawable.suka,
+            R.drawable.kutsinta, R.drawable.yema,
+            R.drawable.pancit, R.drawable.calamansi,
+            R.drawable.itlognamaalat, R.drawable.kamatis,
+            R.drawable.inasal, R.drawable.chickenoil,
+            R.drawable.fishball, R.drawable.manongsauce,
+            R.drawable.sisig, R.drawable.beer,
+            R.drawable.biko, R.drawable.latik
     };
 
     private final int[][] deckTemplate = {
-            {0, 0},  {1, 0},
-            {2, 1},  {3, 1},
-            {4, 2},  {5, 2},
-            {6, 3},  {7, 3},
-            {8, 4},  {9, 4},
-            {10, 5}, {11, 5},
-            {12, 6}, {13, 6},
-            {14, 7}, {15, 7},
-            {16, 8}, {17, 8},
-            {18, 9}, {19, 9},
-            {20, 10},{21, 10},
-            {22, 11},{23, 11},
-            {24, 12},{25, 12},
-            {26, 13},{27, 13},
-            {28, 14},{29, 14}
+            {0,0},{1,0},{2,1},{3,1},{4,2},{5,2},
+            {6,3},{7,3},{8,4},{9,4},{10,5},{11,5},
+            {12,6},{13,6},{14,7},{15,7},{16,8},{17,8},
+            {18,9},{19,9},{20,10},{21,10},{22,11},{23,11},
+            {24,12},{25,12},{26,13},{27,13},{28,14},{29,14}
     };
 
     private final int[] cardImageIndex = new int[30];
@@ -110,74 +86,50 @@ public class MainActivity6 extends AppCompatActivity {
 
         tvScore = findViewById(R.id.tv_score);
         tvTimer = findViewById(R.id.tv_timer);
+        tvLives = findViewById(R.id.tv_lives);
+        tvCombo = findViewById(R.id.tv_combo);
+
+        updateLivesDisplay();
+        updateComboDisplay();
 
         cards = new CardView[]{
-                findViewById(R.id.card_1),
-                findViewById(R.id.card_2),
-                findViewById(R.id.card_3),
-                findViewById(R.id.card_4),
-                findViewById(R.id.card_5),
-                findViewById(R.id.card_6),
-                findViewById(R.id.card_7),
-                findViewById(R.id.card_8),
-                findViewById(R.id.card_9),
-                findViewById(R.id.card_10),
-                findViewById(R.id.card_11),
-                findViewById(R.id.card_12),
-                findViewById(R.id.card_13),
-                findViewById(R.id.card_14),
-                findViewById(R.id.card_15),
-                findViewById(R.id.card_16),
-                findViewById(R.id.card_17),
-                findViewById(R.id.card_18),
-                findViewById(R.id.card_19),
-                findViewById(R.id.card_20),
-                findViewById(R.id.card_21),
-                findViewById(R.id.card_22),
-                findViewById(R.id.card_23),
-                findViewById(R.id.card_24),
-                findViewById(R.id.card_25),
-                findViewById(R.id.card_26),
-                findViewById(R.id.card_27),
-                findViewById(R.id.card_28),
-                findViewById(R.id.card_29),
-                findViewById(R.id.card_30)
+                findViewById(R.id.card_1),  findViewById(R.id.card_2),
+                findViewById(R.id.card_3),  findViewById(R.id.card_4),
+                findViewById(R.id.card_5),  findViewById(R.id.card_6),
+                findViewById(R.id.card_7),  findViewById(R.id.card_8),
+                findViewById(R.id.card_9),  findViewById(R.id.card_10),
+                findViewById(R.id.card_11), findViewById(R.id.card_12),
+                findViewById(R.id.card_13), findViewById(R.id.card_14),
+                findViewById(R.id.card_15), findViewById(R.id.card_16),
+                findViewById(R.id.card_17), findViewById(R.id.card_18),
+                findViewById(R.id.card_19), findViewById(R.id.card_20),
+                findViewById(R.id.card_21), findViewById(R.id.card_22),
+                findViewById(R.id.card_23), findViewById(R.id.card_24),
+                findViewById(R.id.card_25), findViewById(R.id.card_26),
+                findViewById(R.id.card_27), findViewById(R.id.card_28),
+                findViewById(R.id.card_29), findViewById(R.id.card_30)
         };
 
         images = new ImageView[]{
-                findViewById(R.id.img_1),
-                findViewById(R.id.img_2),
-                findViewById(R.id.img_3),
-                findViewById(R.id.img_4),
-                findViewById(R.id.img_5),
-                findViewById(R.id.img_6),
-                findViewById(R.id.img_7),
-                findViewById(R.id.img_8),
-                findViewById(R.id.img_9),
-                findViewById(R.id.img_10),
-                findViewById(R.id.img_11),
-                findViewById(R.id.img_12),
-                findViewById(R.id.img_13),
-                findViewById(R.id.img_14),
-                findViewById(R.id.img_15),
-                findViewById(R.id.img_16),
-                findViewById(R.id.img_17),
-                findViewById(R.id.img_18),
-                findViewById(R.id.img_19),
-                findViewById(R.id.img_20),
-                findViewById(R.id.img_21),
-                findViewById(R.id.img_22),
-                findViewById(R.id.img_23),
-                findViewById(R.id.img_24),
-                findViewById(R.id.img_25),
-                findViewById(R.id.img_26),
-                findViewById(R.id.img_27),
-                findViewById(R.id.img_28),
-                findViewById(R.id.img_29),
-                findViewById(R.id.img_30)
+                findViewById(R.id.img_1),  findViewById(R.id.img_2),
+                findViewById(R.id.img_3),  findViewById(R.id.img_4),
+                findViewById(R.id.img_5),  findViewById(R.id.img_6),
+                findViewById(R.id.img_7),  findViewById(R.id.img_8),
+                findViewById(R.id.img_9),  findViewById(R.id.img_10),
+                findViewById(R.id.img_11), findViewById(R.id.img_12),
+                findViewById(R.id.img_13), findViewById(R.id.img_14),
+                findViewById(R.id.img_15), findViewById(R.id.img_16),
+                findViewById(R.id.img_17), findViewById(R.id.img_18),
+                findViewById(R.id.img_19), findViewById(R.id.img_20),
+                findViewById(R.id.img_21), findViewById(R.id.img_22),
+                findViewById(R.id.img_23), findViewById(R.id.img_24),
+                findViewById(R.id.img_25), findViewById(R.id.img_26),
+                findViewById(R.id.img_27), findViewById(R.id.img_28),
+                findViewById(R.id.img_29), findViewById(R.id.img_30)
         };
 
         shuffleAndAssign();
+        previewCards(15000);
 
         for (int i = 0; i < cards.length; i++) {
             final int index = i;
@@ -186,6 +138,72 @@ public class MainActivity6 extends AppCompatActivity {
 
         ImageButton btnPause = findViewById(R.id.btn_pause);
         btnPause.setOnClickListener(v -> showPauseDialog());
+    }
+
+    private void previewCards(int durationMs) {
+        canFlip = false;
+        for (int i = 0; i < cards.length; i++) {
+            cards[i].setCardBackgroundColor(0xFFFFFFFF);
+            images[i].setVisibility(View.VISIBLE);
+        }
+        timerHandler.postDelayed(() -> {
+            for (int i = 0; i < cards.length; i++) {
+                if (!cardMatched[i]) {
+                    cards[i].setCardBackgroundColor(0xFF78CBE4);
+                    images[i].setVisibility(View.GONE);
+                    cardFlipped[i] = false;
+                }
+            }
+            canFlip = true;
+        }, durationMs);
+    }
+
+    private void updateLivesDisplay() {
+        tvLives.setText(String.format(Locale.getDefault(), "❤️ %d", lives));
+    }
+
+    private void updateComboDisplay() {
+        tvCombo.setText(String.format(Locale.getDefault(), "x%d", combo));
+    }
+
+    private void loseLife() {
+        lives--;
+        updateLivesDisplay();
+        if (lives <= 0) {
+            timerHandler.removeCallbacks(timerRunnable);
+            showTryAgainDialog();
+        }
+    }
+
+    private void onCorrectMatch(int firstIndex, int secondIndex) {
+        combo++;
+        int points = 100 * combo;
+        score += points;
+        tvScore.setText(String.valueOf(score));
+        updateComboDisplay();
+        cardMatched[firstIndex]  = true;
+        cardMatched[secondIndex] = true;
+        cards[firstIndex].setVisibility(View.INVISIBLE);
+        cards[secondIndex].setVisibility(View.INVISIBLE);
+        firstCard      = null;
+        firstCardIndex = -1;
+        canFlip        = true;
+        checkWin();
+    }
+
+    private void onWrongMatch(int firstIndex, int secondIndex) {
+        combo = 0;
+        updateComboDisplay();
+        cardFlipped[firstIndex]  = false;
+        cardFlipped[secondIndex] = false;
+        cards[firstIndex].setCardBackgroundColor(0xFF78CBE4);
+        cards[secondIndex].setCardBackgroundColor(0xFF78CBE4);
+        images[firstIndex].setVisibility(View.GONE);
+        images[secondIndex].setVisibility(View.GONE);
+        firstCard      = null;
+        firstCardIndex = -1;
+        canFlip        = true;
+        loseLife();
     }
 
     private void shuffleAndAssign() {
@@ -222,30 +240,9 @@ public class MainActivity6 extends AppCompatActivity {
             final int savedFirst = firstCardIndex;
 
             if (pairIds[savedFirst] == pairIds[secondIndex]) {
-                timerHandler.postDelayed(() -> {
-                    cardMatched[savedFirst] = true;
-                    cardMatched[secondIndex] = true;
-                    cards[savedFirst].setVisibility(View.INVISIBLE);
-                    cards[secondIndex].setVisibility(View.INVISIBLE);
-                    score += 100;
-                    tvScore.setText(String.valueOf(score));
-                    firstCard = null;
-                    firstCardIndex = -1;
-                    canFlip = true;
-                    checkWin();
-                }, 600);
+                timerHandler.postDelayed(() -> onCorrectMatch(savedFirst, secondIndex), 600);
             } else {
-                timerHandler.postDelayed(() -> {
-                    cardFlipped[savedFirst] = false;
-                    cardFlipped[secondIndex] = false;
-                    cards[savedFirst].setCardBackgroundColor(0xFF78CBE4);
-                    cards[secondIndex].setCardBackgroundColor(0xFF78CBE4);
-                    images[savedFirst].setVisibility(View.GONE);
-                    images[secondIndex].setVisibility(View.GONE);
-                    firstCard = null;
-                    firstCardIndex = -1;
-                    canFlip = true;
-                }, 800);
+                timerHandler.postDelayed(() -> onWrongMatch(savedFirst, secondIndex), 800);
             }
         }
     }
@@ -256,6 +253,42 @@ public class MainActivity6 extends AppCompatActivity {
         }
         timerHandler.removeCallbacks(timerRunnable);
         showWinDialog();
+    }
+
+    private void showTryAgainDialog() {
+        isPaused = true;
+        canFlip  = false;
+
+        LayoutInflater inflater = LayoutInflater.from(this);
+        View dialogView = inflater.inflate(R.layout.dialog_game_over, null);
+
+        Button btnTryAgain = dialogView.findViewById(R.id.btn_try_again);
+        Button btnMainMenu = dialogView.findViewById(R.id.btn_main_menu);
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setView(dialogView);
+        builder.setCancelable(false);
+        AlertDialog dialog = builder.create();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        }
+
+        btnTryAgain.setOnClickListener(v -> {
+            dialog.dismiss();
+            Intent intent = getIntent();
+            finish();
+            startActivity(intent);
+        });
+
+        btnMainMenu.setOnClickListener(v -> {
+            dialog.dismiss();
+            Intent intent = new Intent(MainActivity6.this, MainActivity2.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
+            startActivity(intent);
+            finish();
+        });
+
+        dialog.show();
     }
 
     private void showPauseDialog() {
